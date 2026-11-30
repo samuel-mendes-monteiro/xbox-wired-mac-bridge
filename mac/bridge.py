@@ -87,7 +87,13 @@ class Controller:
     def __init__(self, dev):
         self.dev = dev
         self.seq_out = 0
-        cfg = dev.get_active_configuration()
+        try:
+            cfg = dev.get_active_configuration()
+        except usb.core.USBError:
+            # Device is in the "unconfigured" state (common right after it is
+            # plugged in, or after another program released it). Configure it.
+            dev.set_configuration()
+            cfg = dev.get_active_configuration()
         intf = None
         for i in cfg:
             if (i.bInterfaceClass, i.bInterfaceSubClass) == (GIP_CLASS, GIP_SUBCLASS) \
